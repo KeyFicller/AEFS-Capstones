@@ -215,7 +215,7 @@ def build_graph(deps: GraphDeps, settings: Settings):
     def intent_node(state: AskState) -> dict:
         label = "work"
         try:
-            label = deps.classifier.classify(state["messages"]).intent
+            label = deps.classifier.route(state["messages"]).label
         except Exception:  # noqa: BLE001 - an unclear turn is work, never a crash
             logger.exception("intent classification failed; defaulting to work")
         return {"intent": label}

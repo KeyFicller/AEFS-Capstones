@@ -540,19 +540,19 @@ def test_a_new_answer_invalidates_the_previous_verification(tmp_path: Path) -> N
 # ------------------------------------------------------------------- intent gate
 
 
-class _Verdict:
-    def __init__(self, intent: str) -> None:
-        self.intent = intent
+class _Routing:
+    def __init__(self, label: str) -> None:
+        self.label = label
 
 
 class _StubClassifier:
-    """Returns a fixed verdict; the graph only reads ``.intent``."""
+    """Returns a fixed label; the graph only reads ``.label``."""
 
-    def __init__(self, intent: str) -> None:
-        self.intent = intent
+    def __init__(self, label: str) -> None:
+        self.label = label
 
-    def classify(self, messages: object) -> _Verdict:
-        return _Verdict(self.intent)
+    def route(self, messages: object) -> _Routing:
+        return _Routing(self.label)
 
 
 def test_a_chat_turn_never_retrieves(tmp_path: Path) -> None:

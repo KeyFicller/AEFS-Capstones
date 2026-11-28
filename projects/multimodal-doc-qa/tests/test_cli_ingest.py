@@ -21,7 +21,6 @@ from pathlib import Path
 import pymupdf
 import pytest
 import torch
-from intent import IntentVerdict
 from langchain_core.messages import AIMessage
 from multimodal_doc_qa.cli import app, cited_materials
 from multimodal_doc_qa.config import Settings, artifact_paths, load_local_env
@@ -72,8 +71,8 @@ class _StubStructured:
 
     Empty means "no follow-ups" and "nothing unsupported", so the run takes the shortest
     honest path: plan falls back to the question, assess is satisfied, verify passes.
-    ``IntentVerdict`` has no default, so the gate's schema gets the "work" verdict that
-    enters the pipeline (the chat branch is exercised in ``test_graph.py`` instead).
+    The gate's schema has a required ``label``, so it gets the "work" verdict that enters
+    the pipeline (the chat branch is exercised in ``test_graph.py`` instead).
     ``include_raw`` mirrors the component's own binding.
     """
 
@@ -92,8 +91,8 @@ class _StubStructured:
         return {"raw": raw, "parsed": parsed, "parsing_error": None}
 
     def _parsed(self) -> object:
-        if self.schema is IntentVerdict:
-            return IntentVerdict(intent="work")
+        if "label" in self.schema.model_fields:
+            return self.schema(label="work")
         return self.schema()  # type: ignore[operator]
 
 

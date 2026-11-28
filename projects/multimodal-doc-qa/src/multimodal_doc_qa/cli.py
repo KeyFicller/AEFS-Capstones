@@ -598,21 +598,33 @@ def load_deps(
     chat = build_chat_model(settings)
     classifier = None
     if enable_intent:
-        from intent import Classifier
+        from intent import Category, Router
 
         # This hint is deliberately explicit: a short hint ("requires retrieving the
         # corpus") lets the model call a corpus question `chat` whenever it already
         # knows the answer, so the turn silently skips retrieval and answers ungrounded.
         # Measured 72/72 correct here vs 5/10 on a knowledge-answerable question.
-        classifier = Classifier(
+        classifier = Router(
             chat,
-            work_hint=(
-                "the reply must be grounded in the document corpus, never in the model's "
-                "own knowledge. This includes every request to explain, summarize, "
-                "translate, compare, or state facts about the documents, and anything "
-                "answerable from them. Only pure greetings, thanks, and questions about "
-                "what the assistant can do are chat"
-            ),
+            [
+                Category(
+                    "chat",
+                    "a direct reply is the deliverable. Greetings, thanks, meta talk, and "
+                    "also writing / explaining / translating / drafting / summarizing text, "
+                    "or showing content that already exists. No retrieval or plan step is "
+                    "needed",
+                ),
+                Category(
+                    "work",
+                    "the reply must be grounded in the document corpus, never in the "
+                    "model's own knowledge. This includes every request to explain, "
+                    "summarize, translate, compare, or state facts about the documents, "
+                    "and anything answerable from them. Only pure greetings, thanks, and "
+                    "questions about what the assistant can do are chat",
+                ),
+            ],
+            fallback="work",
+            guidance='A misclassified "chat" skips work that was needed.',
         )
     catalog = documents_path(settings.artifacts_dir)
     documents = load_documents(catalog) if catalog.is_file() else None
