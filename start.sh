@@ -16,7 +16,8 @@ usage() {
   cat <<'EOF'
 Usage: ./start.sh <command> [args]
 
-  setup              Create the shared .venv and install requirements.txt
+  setup [project]    Create the shared .venv and install requirements.txt
+                     Project scope: in-context-harness-rl (CPU CI dependencies)
   new <name>         Scaffold projects/<name> from the template and register it in requirements.txt
   test [path]        Run pytest (defaults to examples/, projects/, and components/)
   run <cmd...>       Run any command inside the shared environment
@@ -30,8 +31,22 @@ ensure_uv() {
 }
 
 cmd_setup() {
+  local target="${1:-}"
+  if [ -n "$target" ] && [ "$target" != "in-context-harness-rl" ]; then
+    echo "Unknown setup target: $target" >&2
+    return 1
+  fi
   ensure_uv
   [ -d "$VENV" ] || { log "Creating shared virtualenv $VENV"; uv venv; }
+  if [ "$target" = "in-context-harness-rl" ]; then
+    log "Installing $target dependencies from $REQ"
+    awk '
+      /^(pytest|langchain|langgraph|langchain-deepseek|langchain-ollama|pydantic)([<>=!~;[:space:]]|$)/ ||
+      $0 == "-e ./components/budget" ||
+      $0 == "-e ./projects/in-context-harness-rl"
+    ' "$REQ" | uv pip install -r -
+    return
+  fi
   local torch_backend=()
   case "$(uname -s)" in
     MINGW*|MSYS*|CYGWIN*) torch_backend=(--torch-backend=cu126) ;;

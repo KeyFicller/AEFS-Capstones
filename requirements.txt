@@ -11,6 +11,9 @@ langgraph-checkpoint-sqlite>=3.1.1
 langchain-deepseek>=1.1.0
 langchain-ollama>=1.1.0
 
+# RAGAS judge for `multimodal_doc_qa.ragas_eval` (import-only, no command). Pulls datasets / langchain-community in.
+ragas>=0.4.4
+
 # CLI 渲染（TUI / 专用 renderer；库代码禁止 print，见 .cursor/rules/20-python.mdc）
 rich>=14
 # REPL 状态栏与 Shift-Tab（检索路径切换）。ipython 会带上它，这里显式声明。
@@ -32,6 +35,7 @@ ipython>=9.17.1
 -e ./projects/terminal-coding-agent
 -e ./projects/multimodal-doc-qa
 -e ./projects/tiny-llm-pipeline
+-e ./projects/in-context-harness-rl
 -e ./components/repl-console
 -e ./components/budget
 -e ./components/telemetry

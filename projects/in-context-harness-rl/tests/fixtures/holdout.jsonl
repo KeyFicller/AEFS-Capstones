@@ -1,0 +1,2 @@
+{"id":"subtraction","prompt":"What is 9 - 7? Return just the integer answer.","answer":"2"}
+{"id":"extract-order","prompt":"Extract the ID from this text and output only the ID: order_id=plum; status=paid.","answer":"plum"}

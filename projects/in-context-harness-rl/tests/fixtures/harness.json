@@ -1,0 +1,16 @@
+{
+  "steps": [
+    {
+      "name": "draft",
+      "prompt": "Work out a possible answer and return it as a draft.",
+      "max_output_tokens": 64
+    },
+    {
+      "name": "answer",
+      "prompt": "Check the draft against the task. Return only the final answer.",
+      "reads": ["draft"],
+      "max_output_tokens": 64
+    }
+  ],
+  "editor_prompt": "Look for unnecessary stages and token waste. Make one concrete improvement."
+}

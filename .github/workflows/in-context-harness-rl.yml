@@ -1,0 +1,65 @@
+name: In-context harness RL
+
+on:
+  push:
+    paths:
+      - "projects/in-context-harness-rl/**"
+      - "components/budget/**"
+      - "requirements.txt"
+      - "start.sh"
+      - ".github/workflows/in-context-harness-rl.yml"
+  pull_request:
+    paths:
+      - "projects/in-context-harness-rl/**"
+      - "components/budget/**"
+      - "requirements.txt"
+      - "start.sh"
+      - ".github/workflows/in-context-harness-rl.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cpu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      UV_PYTHON: "3.14"
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.11.31"
+      - name: Install harness dependencies
+        run: ./start.sh setup in-context-harness-rl
+      - name: Run unit tests
+        run: ./start.sh test projects/in-context-harness-rl
+      - name: Start Ollama and import the DeepSeek distill
+        env:
+          OLLAMA_VERSION: "0.40.11"
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          curl -fsS --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:11434/api/version
+          bash projects/in-context-harness-rl/scripts/install-model.sh
+      - name: Run a real-model training and held-out evaluation
+        run: |
+          fixtures=projects/in-context-harness-rl/tests/fixtures
+          ./start.sh run in-context-harness-rl run \
+            --train "$fixtures/train.jsonl" --holdout "$fixtures/holdout.jsonl" \
+            --harness "$fixtures/harness.json" --rounds 2 \
+            --output "$RUNNER_TEMP/harness-report.json"
+          python3 - "$RUNNER_TEMP/harness-report.json" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          report = json.loads(Path(sys.argv[1]).read_text())
+          valid_responses = {"accepted", "rejected", "unchanged", "stop"}
+          assert any(row["status"] in valid_responses for row in report["rounds"][1:]), report["rounds"]
+          assert report["rounds"][1]["edit_usage"]["total"] > 0
+          assert report["training_usage"]["total"] > 0
+          assert len(report["holdout"]) == 2
+          for pair in report["holdout"]:
+              assert pair["baseline"]["status"] == pair["candidate"]["status"] == "scored"
+          PY

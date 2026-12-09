@@ -1,0 +1,2 @@
+{"id":"addition","prompt":"What is 2 + 3? Return just the integer answer.","answer":"5"}
+{"id":"extract-user","prompt":"Extract the ID from this text and output only the ID: user_id=cat; team=red.","answer":"cat"}
