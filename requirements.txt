@@ -32,6 +32,7 @@ ipython>=9.17.1
 -e ./projects/terminal-coding-agent
 -e ./projects/multimodal-doc-qa
 -e ./projects/tiny-llm-pipeline
+-e ./projects/drunken-gpt
 -e ./components/repl-console
 -e ./components/budget
 -e ./components/telemetry

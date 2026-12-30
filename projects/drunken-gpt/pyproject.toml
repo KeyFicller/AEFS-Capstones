@@ -1,0 +1,18 @@
+[project]
+name = "drunken-gpt"
+version = "0.1.0"
+description = "White-box Transformer perturbation lab across PyTorch and WebGPU."
+requires-python = ">=3.11"
+
+[project.scripts]
+drunken-gpt = "drunken_gpt.cli:main"
+drunken-lab = "drunken_gpt.web.server:main"
+
+# No dependencies here: they live in the repo-root requirements.txt.
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/drunken_gpt"]
